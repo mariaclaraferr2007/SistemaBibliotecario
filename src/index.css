@@ -1,0 +1,60 @@
+:root {
+  --cor-fundo: #efe9db;
+  --cor-papel: #faf6ec;
+  --cor-texto: #2a2620;
+  --cor-texto-suave: #6b6255;
+  --cor-verde: #2f4b3c;
+  --cor-verde-escuro: #1f342a;
+  --cor-dourado: #a97a2c;
+  --cor-vermelho: #a13a2b;
+  --cor-linha: #d9cfb8;
+  --fonte-display: 'Fraunces', serif;
+  --fonte-corpo: 'Source Sans 3', sans-serif;
+  --fonte-mono: 'IBM Plex Mono', monospace;
+  --raio: 3px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--cor-fundo);
+  background-image: radial-gradient(circle at 1px 1px, rgba(42, 38, 32, 0.05) 1px, transparent 0);
+  background-size: 22px 22px;
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-display);
+  font-weight: 600;
+  margin: 0;
+}
+
+button {
+  font-family: var(--fonte-corpo);
+}
+
+::selection {
+  background: var(--cor-dourado);
+  color: var(--cor-papel);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--cor-dourado);
+  outline-offset: 2px;
+}

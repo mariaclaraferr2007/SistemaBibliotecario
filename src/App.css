@@ -1,0 +1,113 @@
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 28px 80px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 28px;
+  border-bottom: 2px solid var(--cor-verde);
+  padding-bottom: 20px;
+  margin-bottom: 36px;
+}
+
+.app-header__marca .app-header__selo {
+  display: inline-block;
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cor-verde);
+  border: 1px solid var(--cor-verde);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 12px;
+}
+
+.app-header__marca h1 {
+  font-size: 44px;
+  line-height: 1;
+  color: var(--cor-verde-escuro);
+}
+
+.app-header__marca p {
+  margin: 8px 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 14.5px;
+}
+
+.app-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.app-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--cor-linha);
+  border-bottom: none;
+  border-radius: var(--raio) var(--raio) 0 0;
+  padding: 10px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-nav__numero {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  color: var(--cor-dourado);
+}
+
+.app-nav__item:hover {
+  background: var(--cor-papel);
+  color: var(--cor-texto);
+}
+
+.app-nav__item--ativo {
+  background: var(--cor-verde);
+  border-color: var(--cor-verde);
+  color: var(--cor-papel);
+}
+
+.app-nav__item--ativo .app-nav__numero {
+  color: #d8c896;
+}
+
+.app-main {
+  flex: 1;
+}
+
+.app-footer {
+  margin-top: 60px;
+  padding-top: 18px;
+  border-top: 1px solid var(--cor-linha);
+  font-size: 12.5px;
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-mono);
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .app-nav {
+    width: 100%;
+  }
+  .app-nav__item {
+    flex: 1;
+    justify-content: center;
+  }
+}

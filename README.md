@@ -1,114 +1,30 @@
-# Acervo — Sistema de Biblioteca
+## Sobre o projeto
 
-Projeto de portfólio: sistema de cadastro, empréstimo e devolução de itens de
-biblioteca, feito para demonstrar **POO** e **arquitetura em camadas**, não
-só "saber React".
+Sistema de gestão de biblioteca desenvolvido em **React + TypeScript**, com foco em aplicar Programação Orientada a Objetos e arquitetura em camadas de forma consistente — não apenas na superfície, mas em decisões estruturais do projeto.
 
-## Como rodar
+O domínio modela dois eixos de variação através de herança e polimorfismo:
 
-```bash
-npm install
-npm run dev
-```
+- **`Usuario`** (abstrata) → `Aluno` e `Professor`, cada um implementando suas próprias regras de prazo de empréstimo, limite de itens simultâneos e cálculo de multa por atraso.
+- **`ItemAcervo`** (abstrata) → `Livro` e `Revista`, com prazos padrão de empréstimo distintos por tipo.
 
-Abre em `http://localhost:5173`. Os dados ficam salvos no `localStorage` do
-navegador — não precisa de backend.
+Essas hierarquias permitem que a camada de regras de negócio (`EmprestimoService`) opere de forma inteiramente polimórfica: nenhuma lógica condicional verifica o tipo concreto do usuário ou do item — o comportamento correto é resolvido em tempo de execução através dos métodos abstratos.
 
-## Por que esse projeto
+### Arquitetura
 
-A proposta era mostrar, num projeto pequeno, três coisas que costumam faltar
-em projetos de portfólio de quem está começando:
+O projeto segue separação estrita de responsabilidades em quatro camadas, com dependência unidirecional (`components → services → repository → domain`):
 
-1. Classes com **encapsulamento de verdade** (campos privados, invariantes
-   protegidas por métodos, não só `public` em tudo).
-2. **Herança e polimorfismo** que resolvem um problema real, não decoração.
-3. **Camadas separadas**, cada uma com uma responsabilidade clara.
+- **`domain/`** — entidades com encapsulamento real (campos privados, invariantes protegidas por métodos), livres de qualquer dependência externa.
+- **`repository/`** — persistência abstraída por uma classe genérica (`LocalStorageRepository<T, TJson>`), permitindo trocar o mecanismo de armazenamento (ex: para uma API REST) sem impactar as camadas superiores.
+- **`services/`** — regras de negócio isoladas da interface: validação de limites de empréstimo, bloqueio por atraso, cálculo de multa. Testáveis independentemente de qualquer renderização.
+- **`components/`** — camada de apresentação em React, que consome exclusivamente os serviços já compostos em `container.ts` (composition root), sem acesso direto a persistência ou regras de negócio.
 
-## Arquitetura
+### Stack
 
-```
-src/
-├── domain/         # Regras e dados que definem "o que é" cada coisa
-│   ├── Usuario.ts        (abstrata) → Aluno.ts, Professor.ts
-│   ├── ItemAcervo.ts     (abstrata) → Livro.ts, Revista.ts
-│   └── Emprestimo.ts
-│
-├── repository/      # Onde e como os dados são persistidos
-│   ├── LocalStorageRepository.ts   (genérica, base de tudo)
-│   ├── UsuarioRepository.ts
-│   ├── ItemAcervoRepository.ts
-│   └── EmprestimoRepository.ts
-│
-├── services/        # Regras de negócio (a "orquestra" do sistema)
-│   ├── UsuarioService.ts
-│   ├── ItemAcervoService.ts
-│   ├── EmprestimoService.ts
-│   └── container.ts              (composição das dependências)
-│
-└── components/       # Interface (React) — só consome os services
-    ├── usuarios/
-    ├── itens/
-    └── emprestimos/
-```
+React 18 · TypeScript (strict mode) · Vite · Persistência via localStorage
 
-A regra de dependência é sempre numa direção só:
+### Destaques técnicos
 
-```
-components  →  services  →  repository  →  domain
-```
-
-`domain/` não importa nada de fora dele. `services/` não sabe que existe
-React. `components/` nunca fala com `localStorage` diretamente — sempre
-passa pelos services. Isso significa, por exemplo, que dá pra trocar
-`LocalStorageRepository` por uma versão que fala com uma API REST sem
-tocar em uma linha sequer da UI ou das regras de negócio.
-
-### Domínio (`domain/`)
-
-- **`Usuario`** é abstrata e define dois pontos que variam por tipo:
-  `getPrazoEmprestimoDias()`, `getLimiteEmprestimos()` e
-  `getMultaPorDiaAtraso()`. `Aluno` e `Professor` implementam cada um do
-  seu jeito — prazo mais curto e multa pro aluno, prazo mais longo e sem
-  multa pro professor. O `EmprestimoService` nunca faz `if (tipo ===
-  'Aluno')`; ele só chama esses métodos e deixa o polimorfismo decidir.
-- **`ItemAcervo`** segue a mesma ideia para `Livro` e `Revista`, cada um
-  com seu prazo padrão de empréstimo.
-- **`Emprestimo`** guarda só o estado (datas, status) e sabe calcular
-  dias de atraso — mas não decide multa, porque multa depende do
-  *usuário*, não do empréstimo em si. Essa separação é proposital.
-
-### Persistência (`repository/`)
-
-`LocalStorageRepository<T, TJson>` é genérica: implementa
-`listarTodos`, `buscarPorId`, `salvar`, `remover` uma única vez, e cada
-repositório concreto só precisa dizer como serializar/desserializar seu
-tipo específico (`paraJSON`/`deJSON`). É o mesmo padrão que se usaria
-com um ORM ou uma API — a troca de tecnologia de persistência fica
-isolada aqui.
-
-### Serviços (`services/`)
-
-Onde moram as regras que não pertencem nem ao domínio puro, nem à UI:
-
-- `EmprestimoService.emprestar()` valida usuário ativo, item disponível,
-  limite de empréstimos simultâneos e bloqueio por atraso — tudo antes
-  de criar o empréstimo.
-- `EmprestimoService.devolver()` calcula dias de atraso e multa
-  consultando o próprio usuário (`usuario.getMultaPorDiaAtraso()`).
-- `container.ts` é o único lugar do projeto que instancia repositórios
-  concretos e os injeta nos services (composition root).
-
-### Interface (`components/`)
-
-Só três páginas (Usuários, Acervo, Empréstimos), cada uma chamando os
-services já prontos em `container.ts`. Nenhum componente cria
-repositório, valida regra de negócio ou mexe em `localStorage`
-diretamente.
-
-## Possíveis evoluções
-
-- Trocar `LocalStorageRepository` por uma API real (backend próprio).
-- Adicionar testes unitários nos services (é exatamente pra isso que a
-  separação de camadas ajuda: dá pra testar regra de negócio sem
-  precisar de tela).
-- Histórico de multas pagas, renovação de empréstimo, reserva de item.
+- Modelagem de domínio rica, com estado protegido e comportamento encapsulado (não apenas DTOs com getters/setters públicos)
+- Reconstrução polimórfica de objetos a partir de dados serializados (`fromJSON` por subtipo, resolvido dinamicamente no repositório)
+- Regras de negócio centralizadas e isoladas de qualquer framework de UI
+- Zero acoplamento entre a camada de apresentação e o mecanismo de persistência

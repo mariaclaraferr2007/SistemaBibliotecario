@@ -2,6 +2,8 @@
 
 Sistema de gestão de biblioteca desenvolvido em **React + TypeScript**, com foco em aplicar Programação Orientada a Objetos e arquitetura em camadas de forma consistente — não apenas na superfície, mas em decisões estruturais do projeto.
 
+Abra em https://sistema-bibliotecario-eta.vercel.app/
+
 O domínio modela dois eixos de variação através de herança e polimorfismo:
 
 - **`Usuario`** (abstrata) → `Aluno` e `Professor`, cada um implementando suas próprias regras de prazo de empréstimo, limite de itens simultâneos e cálculo de multa por atraso.
